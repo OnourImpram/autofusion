@@ -81,3 +81,15 @@ The Grok smoke made no model call. The ACP preflight refuses to spawn the peer w
 The context windows of `gpt-sol`, `gpt-sol-ultra`, `gpt-terra`, `gpt-luna` and `claude-opus` are carried unchanged from the profile each one derives from and say so in `context_window_source`: `carried from <previous id> on 2026-11-15; NOT_VERIFIED for <new id>`. No vendor page was opened for the new ids. The smoke that activates a profile must also replace its carried window with a verified one, or leave it labelled.
 
 The `openai-chatgpt` quota group now lists `gpt-6.1-sol`, `gpt-6.1-terra`, `gpt-6-luna` and `gpt-6-astra`. Its recorded source is the operator statement that four ids answered on one account on 2026-11-15; that is not a smoke record of this repository. The self identities added in 1.0.0 (Opus 5.5, Sonnet 5.5, Haiku 5.5, Fable 5.2, Mythos 5.2) are session identities attested at run time, not callable routes, so no smoke applies to them. The 8 September 2026 policy paragraph above names the identities of that date; the current expectation for the Claude CLI `opus` route is `claude-opus-5-5`.
+
+## 2026-12-13 Gemini catalog change
+
+On 13 December 2026 the Antigravity catalog no longer offered two model ids that 1.0.0 ships. One bounded `autofusion call` per profile against the shipped defaults, with a public toy function inline in the prompt, no tools requested and the packaged reviewer output schema, failed for both with `agy:model_unavailable`, and `agy models` (1.5.9 and 1.5.30) listed neither id that day. A handle names a model family, so neither profile can be pointed at another family: both leave the shipped defaults and the model allowlist, and `gemini-neon` is added with the same `agy` shape as `gemini-hydrogen`. The [bounded smoke record](provider-smoke-20261213.json) stores metadata and hashes only; it contains neither the prompt nor provider output. The 15 November 2026 rows above keep their dates and model names; they are not evidence for the current catalog.
+
+| Handle | Model id | Transport | Shipped state | Smoke state |
+| --- | --- | --- | --- | --- |
+| `gemini-flash` | `gemini-3.8-flash-high` | agy-headless | removed after this smoke | failed in 5,531 ms with `agy:model_unavailable`, no effective model, `agy` 1.5.30 |
+| `gemini-argon` | `gemini-4-argon-high` | agy-headless | removed after this smoke | failed in 4,469 ms with `agy:model_unavailable`, no effective model, `agy` 1.5.30 |
+| `gemini-neon` | `gemini-4-neon-xhigh` | agy-headless | enabled after this smoke | completed in 15,498 ms, schema-valid, effective `gemini-4-neon-xhigh`, `agy` 1.5.30 |
+
+`gemini-neon` was first smoked from the uncommitted change with the profile enabled (16,266 ms, schema-valid, effective `gemini-4-neon-xhigh`), then again against the committed defaults of the fix commit; the table shows the second run. Its identity comes from the session `init` event matched to the result by `conversation_id`, as for the other `agy` profiles (`identity_source: session-init-model`). `gemini-carbon` and `gemini-hydrogen` are unchanged and were not smoked again for this change.

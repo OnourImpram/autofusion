@@ -1,0 +1,58 @@
+{
+  "date": "2026-12-13",
+  "method": "one bounded autofusion call per profile; public toy function inline in the prompt; no tools requested; packaged reviewer output schema",
+  "schema_hash": "02869d725aa85881e8fc5307ad13d85fba422071d7b1f9e8e8fa65f49223baba",
+  "prompt_hash": "c2864c94c6aaf8c89224d705b3cd044d7a97182d27265530096d2462ea417039",
+  "identity_note": "call prints the effective model after the adapter identity check; the evidence class is not printed and is not recorded here",
+  "catalog_note": "agy models (1.5.9 and 1.5.30) listed neither gemini-3.8-flash-high nor gemini-4-argon-high on 2026-12-13",
+  "calls": [
+    {
+      "handle": "gemini-flash",
+      "cli": "agy 1.5.30",
+      "configuration": "shipped defaults before this change",
+      "requested_model": "gemini-3.8-flash-high",
+      "effective_model": null,
+      "status": "failed",
+      "duration_ms": 5531,
+      "structured_output_valid": false,
+      "output_hash": null,
+      "error_class": "agy:model_unavailable"
+    },
+    {
+      "handle": "gemini-argon",
+      "cli": "agy 1.5.30",
+      "configuration": "shipped defaults before this change",
+      "requested_model": "gemini-4-argon-high",
+      "effective_model": null,
+      "status": "failed",
+      "duration_ms": 4469,
+      "structured_output_valid": false,
+      "output_hash": null,
+      "error_class": "agy:model_unavailable"
+    },
+    {
+      "handle": "gemini-neon",
+      "cli": "agy 1.5.30",
+      "configuration": "uncommitted change, profile enabled",
+      "requested_model": "gemini-4-neon-xhigh",
+      "effective_model": "gemini-4-neon-xhigh",
+      "status": "completed",
+      "duration_ms": 16266,
+      "structured_output_valid": true,
+      "output_hash": "fbae7db9bf971790b4695aa6ab40294e28d86edfff06eb60245120b153b3c86d",
+      "error_class": null
+    },
+    {
+      "handle": "gemini-neon",
+      "cli": "agy 1.5.30",
+      "configuration": "committed defaults of the fix commit",
+      "requested_model": "gemini-4-neon-xhigh",
+      "effective_model": "gemini-4-neon-xhigh",
+      "status": "completed",
+      "duration_ms": 15498,
+      "structured_output_valid": true,
+      "output_hash": "2d4041bf936ceec7898313a827f70282b3a55971429a07bd5df7e6d5536d590b",
+      "error_class": null
+    }
+  ]
+}
