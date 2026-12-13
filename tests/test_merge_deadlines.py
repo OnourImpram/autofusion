@@ -73,7 +73,7 @@ def test_portable_transport_stops_at_absolute_request_deadline(
     assert elapsed < 1.0, f"{transport} reset the absolute deadline: {elapsed:.3f}s"
 
 
-@pytest.mark.parametrize("handle", ["gemini-flash", "grok"])
+@pytest.mark.parametrize("handle", ["gemini-neon", "grok"])
 def test_engine_supplies_remaining_run_allowance_to_portable_transport(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, handle: str,
 ) -> None:
@@ -103,7 +103,7 @@ def test_engine_supplies_remaining_run_allowance_to_portable_transport(
     peer.write_text("import sys, time\nsys.stdin.read()\ntime.sleep(10)\n", encoding="utf-8")
     adapter = (
         AgyProvider(profile, executable=sys.executable, arguments=(str(peer),))
-        if handle == "gemini-flash"
+        if handle == "gemini-neon"
         else AcpProvider(
             profile, executable=sys.executable,
             arguments=(str(Path(__file__).with_name("acp_peer.py")),

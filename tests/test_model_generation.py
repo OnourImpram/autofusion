@@ -53,25 +53,15 @@ TABLE: dict[str, Row] = {
     "claude-opus": Row(
         "opus", "claude-opus-5-5", "claude-opus", "claude-exec", "xhigh", False, True, "opus"
     ),
-    "gemini-flash": Row(
-        "gemini-3.8-flash-high",
-        "gemini-3.8-flash-high",
+    "gemini-neon": Row(
+        "gemini-4-neon-xhigh",
+        "gemini-4-neon-xhigh",
         "gemini",
         "agy-headless",
-        "high",
+        "xhigh",
         False,
         True,
-        "flash",
-    ),
-    "gemini-argon": Row(
-        "gemini-4-argon-high",
-        "gemini-4-argon-high",
-        "gemini",
-        "agy-headless",
-        "high",
-        False,
-        True,
-        "argon",
+        "neon",
     ),
     "gemini-carbon": Row(
         "gemini-4-carbon-high",
@@ -95,18 +85,27 @@ TABLE: dict[str, Row] = {
     ),
     "grok": Row("grok-4.7", "grok-4.7", "grok", "acp", "xhigh", False, False, "grok"),
 }
-NEW_HANDLES = ("gpt-terra", "gpt-luna", "gemini-argon", "gemini-carbon", "gemini-hydrogen")
 DISABLED = tuple(handle for handle, row in TABLE.items() if not row.enabled)
 ENABLED = tuple(handle for handle, row in TABLE.items() if row.enabled)
 # Activated on 2026-11-15 after a live route smoke each. The Gemini profiles failed their first
 # smoke (the terminal result names no model) and passed once the adapter read the model from the
 # session init event, bound to the result by conversation id.
-AGY_HANDLES = ("gemini-flash", "gemini-argon", "gemini-carbon", "gemini-hydrogen")
-ACTIVATED = ("gpt-terra", "gpt-luna", *AGY_HANDLES)
+AGY_HANDLES = ("gemini-neon", "gemini-carbon", "gemini-hydrogen")
+ACTIVATED = ("gpt-terra", "gpt-luna", "gemini-carbon", "gemini-hydrogen")
 SMOKED = (
     "live route smoke 2026-11-15: completed with schema-valid output "
     "(docs/provider-verification.md)"
 )
+# Activated on 2026-12-13 after its own live route smoke, when the provider catalog dropped the
+# two model ids below.
+ACTIVATED_20261213 = ("gemini-neon",)
+SMOKED_20261213 = (
+    "live route smoke 2026-12-13: completed with schema-valid output "
+    "(docs/provider-verification.md)"
+)
+# Model ids the Antigravity catalog stopped serving; measured on 2026-12-13 (agy model_unavailable).
+RETIRED_MODEL_IDS = ("gemini-3.8-flash-high", "gemini-4-argon-high")
+RETIRED_HANDLES = ("gemini-flash", "gemini-argon")
 CARRIED_WINDOW = {
     "gpt-sol": ("gpt-5.6-sol", 1050000),
     "gpt-sol-ultra": ("gpt-5.6-sol", 1050000),
@@ -174,13 +173,14 @@ def test_disabled_profiles_name_an_activation_gate(handle: str) -> None:
     assert gate.startswith("main-session-verified-")
 
 
-@pytest.mark.parametrize("handle", ["gemini-argon", "gemini-carbon", "gemini-hydrogen"])
-def test_new_gemini_profiles_have_the_shape_of_gemini_flash(handle: str) -> None:
+@pytest.mark.parametrize("handle", ["gemini-neon", "gemini-carbon"])
+def test_gemini_profiles_have_the_shape_of_gemini_hydrogen(handle: str) -> None:
     models = _models(DEFAULT_CONFIG)
-    flash, profile = models["gemini-flash"], models[handle]
-    assert profile["capabilities"] == flash["capabilities"]
+    hydrogen, profile = models["gemini-hydrogen"], models[handle]
     for key in ("transport", "callable", "vendor", "family", "context", "compound"):
-        assert profile[key] == flash[key]
+        assert profile[key] == hydrogen[key]
+    shape = {key: value for key, value in hydrogen["capabilities"].items() if key != "verification"}
+    assert {k: v for k, v in profile["capabilities"].items() if k != "verification"} == shape
 
 
 @pytest.mark.parametrize("handle", ["gpt-terra", "gpt-luna"])
@@ -208,6 +208,25 @@ def test_agy_profiles_take_identity_from_the_session_init(handle: str) -> None:
 @pytest.mark.parametrize("handle", ACTIVATED)
 def test_activated_profiles_name_their_dated_smoke(handle: str) -> None:
     assert _models(DEFAULT_CONFIG)[handle]["capabilities"]["verification"] == SMOKED
+
+
+@pytest.mark.parametrize("handle", ACTIVATED_20261213)
+def test_profiles_activated_on_2026_12_13_name_their_dated_smoke(handle: str) -> None:
+    assert _models(DEFAULT_CONFIG)[handle]["capabilities"]["verification"] == SMOKED_20261213
+
+
+@pytest.mark.parametrize("path", [DEFAULT_CONFIG, EXAMPLE_CONFIG], ids=["default", "example"])
+def test_no_shipped_profile_routes_to_a_model_the_provider_stopped_serving(path: Path) -> None:
+    data = _load(path)
+    routed = {
+        handle: (raw.get("model"), raw.get("canonical_model"))
+        for handle, raw in data["models"].items()
+        if isinstance(raw, dict)
+    }
+    stale = {h: ids for h, ids in routed.items() if set(ids) & set(RETIRED_MODEL_IDS)}
+    assert stale == {}
+    assert not set(RETIRED_HANDLES) & set(data["models"])
+    assert not set(RETIRED_HANDLES) & set(data["guardrails"]["model_allowlist"])
 
 
 @pytest.mark.parametrize("handle", ENABLED)
@@ -257,7 +276,7 @@ def test_one_quota_group_holds_the_four_openai_ids(path: Path) -> None:
 def test_example_agrees_with_the_default_for_every_shared_handle() -> None:
     default, example = _models(DEFAULT_CONFIG), _models(EXAMPLE_CONFIG)
     shared = [handle for handle in example if handle in default]
-    assert {"gpt-sol", "gpt-sol-ultra", "claude-opus", "gemini-flash", "grok"} <= set(shared)
+    assert {"gpt-sol", "gpt-sol-ultra", "claude-opus", "gemini-neon", "grok"} <= set(shared)
     for handle in shared:
         assert example[handle] == default[handle], handle
 
@@ -342,6 +361,7 @@ def test_negative_arms_fire_independently_on_one_configuration() -> None:
         ({"model": "gpt-6.1-sol"}, "sol"),
         ({"model": "gemini-4-argon-high", "effort": "high"}, "argon"),
         ({"model": "gemini-4-hydrogen-xhigh", "effort": "xhigh"}, "hydrogen"),
+        ({"model": "gemini-4-neon-xhigh", "effort": "xhigh"}, "neon"),
         ({"model": "opus", "canonical_model": "claude-opus-5-5"}, "opus"),
         ({"model": "claude-haiku-4-5-20251001"}, "haiku"),
         ({"model": "chatgpt-web-high", "effort": "high"}, "web"),
