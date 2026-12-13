@@ -52,7 +52,7 @@ def test_portable_transport_failure_keeps_configured_identity_and_quota(
     assert result.quota_group == "test-portable-quota"
 
 
-@pytest.mark.parametrize("handle", ["gemini-flash", "grok"])
+@pytest.mark.parametrize("handle", ["gemini-neon", "grok"])
 def test_packet_declaration_does_not_bypass_portable_snapshot_dlp(
     tmp_path: Path, handle: str,
 ) -> None:

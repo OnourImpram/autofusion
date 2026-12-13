@@ -205,14 +205,14 @@
         ]
       }
     },
-    "gemini-flash": {
+    "gemini-neon": {
       "transport": "agy-headless",
       "callable": true,
-      "model": "gemini-3.8-flash-high",
-      "canonical_model": "gemini-3.8-flash-high",
+      "model": "gemini-4-neon-xhigh",
+      "canonical_model": "gemini-4-neon-xhigh",
       "vendor": "google",
       "family": "gemini",
-      "effort": "high",
+      "effort": "xhigh",
       "context": "packet",
       "compound": false,
       "capabilities": {
@@ -221,26 +221,7 @@
         "read_only": true,
         "identity_source": "session-init-model",
         "usage_source": "terminal-result",
-        "verification": "live route smoke 2026-11-15: completed with schema-valid output (docs/provider-verification.md)"
-      }
-    },
-    "gemini-argon": {
-      "transport": "agy-headless",
-      "callable": true,
-      "model": "gemini-4-argon-high",
-      "canonical_model": "gemini-4-argon-high",
-      "vendor": "google",
-      "family": "gemini",
-      "effort": "high",
-      "context": "packet",
-      "compound": false,
-      "capabilities": {
-        "repo_access": false,
-        "structured_output": "prompt-and-schema",
-        "read_only": true,
-        "identity_source": "session-init-model",
-        "usage_source": "terminal-result",
-        "verification": "live route smoke 2026-11-15: completed with schema-valid output (docs/provider-verification.md)"
+        "verification": "live route smoke 2026-12-13: completed with schema-valid output (docs/provider-verification.md)"
       }
     },
     "gemini-carbon": {
@@ -836,8 +817,7 @@
       "gpt-luna",
       "claude-opus",
       "astra-ultra",
-      "gemini-flash",
-      "gemini-argon",
+      "gemini-neon",
       "gemini-carbon",
       "gemini-hydrogen",
       "chatgpt-web-high",

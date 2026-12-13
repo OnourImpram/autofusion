@@ -4,6 +4,8 @@ All notable changes to autofusion are recorded here.
 
 ## Unreleased
 
+The Antigravity catalog stopped serving `gemini-3.8-flash-high` and `gemini-4-argon-high`. On 13 December 2026 one bounded call each through the shipped `gemini-flash` and `gemini-argon` profiles failed with `agy:model_unavailable`. A handle names its model family, so the two profiles are removed from the defaults, the example configuration and the model allowlist instead of being pointed at another family, and a `gemini-neon` profile (`gemini-4-neon-xhigh`, same `agy` shape as `gemini-hydrogen`) ships enabled after its dated smoke (15,498 ms, schema-valid, effective `gemini-4-neon-xhigh`; `docs/provider-verification.md`, section "2026-12-13 Gemini catalog change"). A panel that names `gemini-flash` or `gemini-argon` now fails configuration validation (`references unknown model`) instead of reaching a model that no longer answers. Mutation: with the two configuration files reverted and the tests kept, twelve tests fail, among them `test_no_shipped_profile_routes_to_a_model_the_provider_stopped_serving[default]` and `[example]`, `test_agy_default_enabled_and_registered` and `test_profile_resolves_to_the_current_generation[gemini-neon]`.
+
 The stage label "alpha" is removed from the description of the current runtime: the README Limits
 section, the project page, the plugin and marketplace descriptions, the two skill notes and four
 documents. The `Development Status :: 3 - Alpha` classifier is dropped from `pyproject.toml`. The

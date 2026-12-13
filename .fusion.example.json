@@ -149,14 +149,14 @@
         ]
       }
     },
-    "gemini-flash": {
+    "gemini-neon": {
       "transport": "agy-headless",
       "callable": true,
-      "model": "gemini-3.8-flash-high",
-      "canonical_model": "gemini-3.8-flash-high",
+      "model": "gemini-4-neon-xhigh",
+      "canonical_model": "gemini-4-neon-xhigh",
       "vendor": "google",
       "family": "gemini",
-      "effort": "high",
+      "effort": "xhigh",
       "context": "packet",
       "compound": false,
       "capabilities": {
@@ -165,7 +165,7 @@
         "read_only": true,
         "identity_source": "session-init-model",
         "usage_source": "terminal-result",
-        "verification": "live route smoke 2026-11-15: completed with schema-valid output (docs/provider-verification.md)"
+        "verification": "live route smoke 2026-12-13: completed with schema-valid output (docs/provider-verification.md)"
       }
     },
     "grok": {
@@ -657,7 +657,7 @@
       "gpt-sol-ultra",
       "claude-opus",
       "astra-ultra",
-      "gemini-flash"
+      "gemini-neon"
     ],
     "provider_denylist": [],
     "max_panel_size": 4,

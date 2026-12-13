@@ -414,12 +414,12 @@ def test_agy_default_enabled_and_registered(tmp_path: Path) -> None:
     from autofusion.registry import ProviderRegistry
 
     config = load_config(repo_root=tmp_path)
-    configured = config.model("gemini-flash")
+    configured = config.model("gemini-neon")
     assert configured.enabled
-    assert "gemini-flash" in config.section("guardrails")["model_allowlist"]
+    assert "gemini-neon" in config.section("guardrails")["model_allowlist"]
     assert configured.capabilities["read_only"] is True
     assert configured.capabilities["identity_source"] == "session-init-model"
-    assert "gemini-flash" in ProviderRegistry.from_config(config).providers
+    assert "gemini-neon" in ProviderRegistry.from_config(config).providers
 
 
 def test_agy_doctor_available_without_auth_probe(
